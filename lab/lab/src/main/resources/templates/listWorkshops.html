@@ -27,6 +27,20 @@
         .error {
             color: red;
         }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 6px;
+            text-align: left;
+        }
+        .inline-form {
+            display: inline;
+            margin: 0;
+        }
     </style>
 </head>
 <body>
@@ -34,10 +48,11 @@
     <h1>Welcome to our Workshop Registration App</h1>
 </header>
 <main>
-    <div th:if="${param.errorMessage}" class="error">
-        <p th:text="${param.errorMessage}"></p>
+    <div th:if="${errorMessage}" class="error">
+        <p th:text="${errorMessage}"></p>
     </div>
-    <form action="/" method="GET">
+
+    <form action="/workshops" method="GET">
         <h2>Search workshops:</h2>
         <label>Title or category contains:</label>
         <input type="text" name="text">
@@ -45,6 +60,36 @@
         <input type="number" name="maxPrice" min="0" step="0.01">
         <input type="submit" value="Search">
     </form>
+
+    <h2>All workshops:</h2>
+    <a href="/workshops/workshop-form">Add new workshop</a>
+    <table>
+        <thead>
+        <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Free seats</th>
+            <th>Instructor</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="w : ${workshops}">
+            <td th:text="${w.title}"></td>
+            <td th:text="${w.category}"></td>
+            <td th:text="${w.price} + ' MKD'"></td>
+            <td th:text="${w.capacity}"></td>
+            <td th:text="${w.instructor != null} ? ${w.instructor.name} + ' ' + ${w.instructor.surname} : '-'"></td>
+            <td>
+                <a th:href="@{/workshops/workshop-form/{id}(id=${w.id})}">Edit</a>
+                <form th:action="@{/workshops/delete/{id}(id=${w.id})}" method="POST" class="inline-form">
+                    <input type="submit" value="Delete">
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
 
     <form action="/registration" method="POST">
         <h2>Choose a workshop:</h2>
@@ -56,7 +101,7 @@
                    th:disabled="${w.capacity == 0}"
                    required>
             <label th:for="${w.title}"
-                   th:text="'Title: ' + ${w.title} + ', Category: ' + ${w.category} + ', Price: ' + ${w.price} + ' MKD, Free seats: ' + ${w.capacity}">
+                   th:text="'Title: ' + ${w.title} + ', Category: ' + ${w.category} + ', Price: ' + ${w.price} + ' MKD, Free seats: ' + ${w.capacity} + ', Instructor: ' + ${w.instructor != null ? w.instructor.name + ' ' + w.instructor.surname : '-'}">
             </label>
         </div>
 

@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
-@WebServlet(name = "RegistrationServlet", urlPatterns = "/registration")
+@WebServlet(name = "RegistrationServlet", urlPatterns = "/servlet/registration")
 public class RegistrationServlet extends HttpServlet {
     private final RegistrationService registrationService;
     private final SpringTemplateEngine springTemplateEngine;
@@ -36,7 +36,7 @@ public class RegistrationServlet extends HttpServlet {
             int numSeats = Integer.parseInt(req.getParameter("numSeats"));
             registration = registrationService.register(workshopTitle, participantName, participantEmail, numSeats);
         } catch (IllegalArgumentException e) {
-            resp.sendRedirect("/?errorMessage=" + URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8));
+            resp.sendRedirect("/servlet/workshops?errorMessage=" + URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8));
             return;
         }
 
