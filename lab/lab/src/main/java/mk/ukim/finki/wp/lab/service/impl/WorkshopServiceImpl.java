@@ -29,7 +29,17 @@ public class WorkshopServiceImpl implements WorkshopService {
 
     @Override
     public List<Workshop> search(String text, Double maxPrice) {
-        return workshopRepository.search(text, maxPrice);
+        return workshopRepository.findAll().stream()
+                .filter(w -> text == null || text.isBlank()
+                        || w.getTitle().toLowerCase().contains(text.toLowerCase())
+                        || w.getCategory().toLowerCase().contains(text.toLowerCase()))
+                .filter(w -> maxPrice == null || w.getPrice() <= maxPrice)
+                .toList();
+    }
+
+    @Override
+    public List<Workshop> findAllByInstructor(Long instructorId) {
+        return workshopRepository.findAllByInstructor_Id(instructorId);
     }
 
     @Override
@@ -48,13 +58,16 @@ public class WorkshopServiceImpl implements WorkshopService {
 
     @Override
     public Workshop update(Long id, String title, String category, Double price, Integer capacity, Long instructorId) {
-        if (id == null || workshopRepository.findById(id).isEmpty()) {
-            throw new IllegalArgumentException("Workshop with id " + id + " does not exist");
-        }
+        Workshop workshop = (id == null ? Optional.<Workshop>empty() : workshopRepository.findById(id))
+                .orElseThrow(() -> new IllegalArgumentException("Workshop with id " + id + " does not exist"));
         validate(title, category, price, capacity);
         Instructor instructor = findInstructor(instructorId);
 
-        Workshop workshop = new Workshop(id, title, category, price, capacity, instructor);
+        workshop.setTitle(title);
+        workshop.setCategory(category);
+        workshop.setPrice(price);
+        workshop.setCapacity(capacity);
+        workshop.setInstructor(instructor);
         return workshopRepository.save(workshop);
     }
 

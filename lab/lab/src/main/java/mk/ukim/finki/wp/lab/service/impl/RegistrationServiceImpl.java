@@ -6,6 +6,7 @@ import mk.ukim.finki.wp.lab.repository.RegistrationRepository;
 import mk.ukim.finki.wp.lab.repository.WorkshopRepository;
 import mk.ukim.finki.wp.lab.service.RegistrationService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RegistrationServiceImpl implements RegistrationService{
@@ -19,6 +20,7 @@ public class RegistrationServiceImpl implements RegistrationService{
     }
 
     @Override
+    @Transactional
     public Registration register(String workshopTitle, String participantName, String participantEmail, int numberOfSeats) {
             if (workshopTitle == null || participantName == null || participantEmail == null || numberOfSeats <= 0) {
                 throw new IllegalArgumentException("Invalid registration data");
@@ -31,7 +33,10 @@ public class RegistrationServiceImpl implements RegistrationService{
                     throw new IllegalArgumentException("Not enough seats available");
                 }
 
-                Registration registration = new Registration(workshopTitle, participantName, participantEmail, numberOfSeats);
+                workshop.setCapacity(workshop.getCapacity() - numberOfSeats);
+                workshopRepository.save(workshop);
+
+                Registration registration = new Registration(workshop, participantName, participantEmail, numberOfSeats);
                 return registrationRepository.save(registration);
 
                 }

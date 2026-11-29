@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: workshops-db
+    environment:
+      POSTGRES_DB: workshops
+      POSTGRES_USER: wp
+      POSTGRES_PASSWORD: wp123
+    ports:
+      - "5432:5432"
+    volumes:
+      - workshops-data:/var/lib/postgresql/data
+
+volumes:
+  workshops-data:

@@ -1,25 +1,30 @@
 package mk.ukim.finki.wp.lab.model;
 
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import mk.ukim.finki.wp.lab.service.WorkshopService;
-
-import java.nio.file.Paths;
+import lombok.NoArgsConstructor;
 
 @Data
+@Entity
+@Table(name = "workshops")
+@NoArgsConstructor
 @AllArgsConstructor
 public class Workshop {
-    private static long idCounter = 0;
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private String title;
     private String category;
     private double price;
     private int capacity;
+
+    @ManyToOne
     private Instructor instructor;
 
     public Workshop(String title, String category, double price, int capacity, Instructor instructor) {
-        this.id = ++idCounter;
         this.title = title;
         this.category = category;
         this.price = price;

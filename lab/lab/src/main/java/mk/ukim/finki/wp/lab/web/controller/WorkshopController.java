@@ -2,6 +2,7 @@ package mk.ukim.finki.wp.lab.web.controller;
 
 import mk.ukim.finki.wp.lab.service.InstructorService;
 import mk.ukim.finki.wp.lab.service.WorkshopService;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -29,16 +30,21 @@ public class WorkshopController {
     public String getWorkshopsPage(@RequestParam(required = false) String text,
                                    @RequestParam(required = false) Double maxPrice,
                                    @RequestParam(required = false) String errorMessage,
+                                   @RequestParam(required = false) Long instructorId,
                                    Model model) {
         if (text != null && text.isBlank()) {
             text = null;
         }
 
-        if (text != null || maxPrice != null) {
+        if (instructorId != null) {
+            model.addAttribute("workshops", workshopService.findAllByInstructor(instructorId));
+        } else if (text != null || maxPrice != null) {
             model.addAttribute("workshops", workshopService.search(text, maxPrice));
         } else {
             model.addAttribute("workshops", workshopService.listAll());
         }
+        model.addAttribute("instructors", instructorService.findAll());
+        model.addAttribute("selectedInstructorId", instructorId);
 
         if (errorMessage != null && !errorMessage.isBlank()) {
             model.addAttribute("errorMessage", errorMessage);
@@ -95,7 +101,12 @@ public class WorkshopController {
 
     @PostMapping("/workshops/delete/{id}")
     public String deleteWorkshop(@PathVariable Long id) {
-        workshopService.deleteById(id);
+        try {
+            workshopService.deleteById(id);
+        } catch (DataIntegrityViolationException e) {
+            return "redirect:/workshops?errorMessage="
+                    + encode("This workshop has registrations and cannot be deleted");
+        }
         return "redirect:/workshops";
     }
 
