@@ -118,6 +118,15 @@
             </label>
         </div>
 
+        <h2>Choose a group:</h2>
+        <select name="groupId" required>
+            <option value="" disabled selected>-- choose group --</option>
+            <option th:each="g : ${groups}"
+                    th:value="${g.id}"
+                    th:text="${g.name} + ' (' + ${g.registrations.size()} + '/' + ${g.maxMembers} + ')'">
+            </option>
+        </select>
+
         <h2>Enter your information:</h2>
         <label>Your Name:</label>
         <input type="text" name="participantName" required><br/>

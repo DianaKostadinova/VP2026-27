@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import mk.ukim.finki.wp.lab.model.Registration;
+import mk.ukim.finki.wp.lab.model.exceptions.GroupFullException;
 import mk.ukim.finki.wp.lab.service.RegistrationService;
 import org.thymeleaf.context.WebContext;
 import org.thymeleaf.spring6.SpringTemplateEngine;
@@ -34,8 +35,9 @@ public class RegistrationServlet extends HttpServlet {
         Registration registration;
         try {
             int numSeats = Integer.parseInt(req.getParameter("numSeats"));
-            registration = registrationService.register(workshopTitle, participantName, participantEmail, numSeats);
-        } catch (IllegalArgumentException e) {
+            Long groupId = Long.parseLong(req.getParameter("groupId"));
+            registration = registrationService.register(workshopTitle, groupId, participantName, participantEmail, numSeats);
+        } catch (IllegalArgumentException | GroupFullException e) {
             resp.sendRedirect("/servlet/workshops?errorMessage=" + URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8));
             return;
         }

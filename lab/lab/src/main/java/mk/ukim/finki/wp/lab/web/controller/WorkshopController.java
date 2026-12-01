@@ -1,5 +1,6 @@
 package mk.ukim.finki.wp.lab.web.controller;
 
+import mk.ukim.finki.wp.lab.service.GroupService;
 import mk.ukim.finki.wp.lab.service.InstructorService;
 import mk.ukim.finki.wp.lab.service.WorkshopService;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -15,10 +16,13 @@ public class WorkshopController {
 
     private final WorkshopService workshopService;
     private final InstructorService instructorService;
+    private final GroupService groupService;
 
-    public WorkshopController(WorkshopService workshopService, InstructorService instructorService) {
+    public WorkshopController(WorkshopService workshopService, InstructorService instructorService,
+                              GroupService groupService) {
         this.workshopService = workshopService;
         this.instructorService = instructorService;
+        this.groupService = groupService;
     }
 
     @GetMapping("/")
@@ -45,6 +49,7 @@ public class WorkshopController {
         }
         model.addAttribute("instructors", instructorService.findAll());
         model.addAttribute("selectedInstructorId", instructorId);
+        model.addAttribute("groups", groupService.findAll());
 
         if (errorMessage != null && !errorMessage.isBlank()) {
             model.addAttribute("errorMessage", errorMessage);

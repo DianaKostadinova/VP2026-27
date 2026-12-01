@@ -17,12 +17,16 @@ public class Registration {
     @ManyToOne
     private Workshop workshop;
 
+    @ManyToOne
+    private Group group;
+
     private String participantName;
     private String participantEmail;
     private int numberOfSeats;
 
-    public Registration(Workshop workshop, String participantName, String participantEmail, int numberOfSeats) {
+    public Registration(Workshop workshop, Group group, String participantName, String participantEmail, int numberOfSeats) {
         this.workshop = workshop;
+        this.group = group;
         this.participantName = participantName;
         this.participantEmail = participantEmail;
         this.numberOfSeats = numberOfSeats;
